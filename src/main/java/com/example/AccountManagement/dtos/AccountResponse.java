@@ -1,0 +1,27 @@
+package com.example.AccountManagement.dtos;
+
+import com.example.AccountManagement.models.AccountType;
+import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.Instant;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class AccountResponse {
+    private Long accountId;
+    private Double balance ;
+    private String accountNumber;
+    private AccountType accountType;
+    private String currency;
+
+    private Instant createdAt;
+    private Instant updatedAt;
+}
