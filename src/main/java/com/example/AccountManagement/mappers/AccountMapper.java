@@ -2,8 +2,11 @@ package com.example.AccountManagement.mappers;
 
 import com.example.AccountManagement.dtos.AccountRequest;
 import com.example.AccountManagement.dtos.AccountResponse;
+import com.example.AccountManagement.dtos.ClientResponse;
+import com.example.AccountManagement.dtos.ClientSimple;
 import com.example.AccountManagement.models.Account;
 import com.example.AccountManagement.models.AccountType;
+import com.example.AccountManagement.models.Client;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -23,10 +26,23 @@ public class AccountMapper {
         accountResponse.setAccountId(account.getAccountId());
         accountResponse.setAccountNumber(account.getAccountNumber());
         accountResponse.setBalance(account.getBalance());
-        accountResponse.setAccountType(AccountType.valueOf(account.getAccountNumber()));
+        accountResponse.setAccountType(account.getAccountType());
         accountResponse.setCurrency(account.getCurrency());
         accountResponse.setCreatedAt(account.getCreatedAt());
         accountResponse.setUpdatedAt(account.getUpdatedAt());
+
+        Client client = account.getClient();
+        if (client !=null){
+            ClientSimple clientSimple = new ClientSimple();
+            clientSimple.setClientId(client.getClientId());
+            clientSimple.setAddress(client.getAddress());
+            clientSimple.setFirstname(client.getFirstname());
+            clientSimple.setLastname(client.getLastname());
+            clientSimple.setPhoneNumber(client.getPhoneNumber());
+            clientSimple.setEmail(client.getEmail());
+            accountResponse.setClient(clientSimple);
+
+        }
 
         return accountResponse;
     }

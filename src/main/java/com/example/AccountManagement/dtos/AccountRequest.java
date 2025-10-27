@@ -20,4 +20,6 @@ public class AccountRequest {
     private AccountType accountType;
     private String currency ;
 
+    private Long clientId;
+
 }

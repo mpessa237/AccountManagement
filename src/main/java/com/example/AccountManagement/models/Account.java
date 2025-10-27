@@ -1,10 +1,7 @@
 package com.example.AccountManagement.models;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -12,10 +9,10 @@ import java.time.Instant;
 
 @Getter
 @Setter
-@AllArgsConstructor
-@NoArgsConstructor
 @Entity
 @Table(name = "accounts")
+@AllArgsConstructor
+@NoArgsConstructor
 public class Account {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long accountId;
@@ -24,8 +21,10 @@ public class Account {
     private String accountNumber;
     @Enumerated(EnumType.STRING)
     private AccountType accountType;
-    private String currency = "CFA";
+    private String currency = "XAF";
 
+    @Column(nullable = false)
+    private boolean active = true;
 
     @CreationTimestamp
     private Instant createdAt;
@@ -33,5 +32,6 @@ public class Account {
     private Instant updatedAt;
 
     @ManyToOne
+    @JoinColumn(name = "client_id")
     private Client client;
 }

@@ -22,6 +22,8 @@ public class AccountResponse {
     private AccountType accountType;
     private String currency;
 
+    private ClientSimple client;
+
     private Instant createdAt;
     private Instant updatedAt;
 }

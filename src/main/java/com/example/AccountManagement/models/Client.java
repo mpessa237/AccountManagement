@@ -11,7 +11,6 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 @Getter
 @Setter
@@ -28,6 +27,9 @@ public class Client {
     private String phoneNumber;
     @Column(unique = true,nullable = false)
     private String email;
+
+    //@Column(nullable = false)
+    private boolean active = true;
 
     @CreationTimestamp
     private Instant createdAt;
