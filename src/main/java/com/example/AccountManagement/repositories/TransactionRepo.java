@@ -1,7 +1,9 @@
 package com.example.AccountManagement.repositories;
 
+import com.example.AccountManagement.models.Transaction;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public class TransactionRepo {
+public interface TransactionRepo extends JpaRepository<Transaction,Long> {
 }

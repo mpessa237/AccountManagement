@@ -12,8 +12,8 @@ public class TransactionMapper {
     public Transaction toEntity(TransactionRequest transactionRequest){
 
         Transaction transaction = new Transaction();
-        transaction.setAmountTransaction(transactionRequest.getAmountTransaction());
-        transaction.setTransactionType(TransactionType.valueOf(transactionRequest.getTransactionType()));
+        transaction.setAmount(transactionRequest.getAmount());
+        transaction.setTransactionType(TransactionType.valueOf(transactionRequest.getTransactionType().toUpperCase()));
 
         return transaction;
     }
@@ -21,11 +21,19 @@ public class TransactionMapper {
     public TransactionResponse toDto(Transaction transaction){
         TransactionResponse transactionResponse = new TransactionResponse();
         transactionResponse.setTransactionId(transaction.getTransactionId());
-        transactionResponse.setAmountTransaction(transaction.getAmountTransaction());
+        transactionResponse.setAmount(transaction.getAmount());
         transactionResponse.setReference(transaction.getReference());
         transactionResponse.setStatusTransactions(transaction.getStatusTransactions());
         transactionResponse.setDateTransaction(transaction.getDateTransaction());
         transactionResponse.setTransactionType(transaction.getTransactionType());
+
+        if (transaction.getAccount()!=null){
+            transactionResponse.setAccountId(transaction.getAccount().getAccountId());
+        }
+
+        if (transaction.getTargetAccount()!=null){
+            transactionResponse.setTargetAccountId(transaction.getTargetAccount().getAccountId());
+        }
 
         return transactionResponse;
     }

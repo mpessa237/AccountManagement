@@ -5,6 +5,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +19,7 @@ import java.util.List;
 public class Account {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long accountId;
-    private Double balance = 0.0;
+    private BigDecimal balance ;
     @Column(unique = true)
     private String accountNumber;
     @Enumerated(EnumType.STRING)

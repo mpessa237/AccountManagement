@@ -25,7 +25,6 @@ public class ClientController {
 
     @GetMapping
     public ResponseEntity<List<ClientResponse>> getAllClients(){
-
         List<ClientResponse> clientResponseList = clientService.getAllClients();
         return new ResponseEntity<>(clientResponseList,HttpStatus.OK);
     }

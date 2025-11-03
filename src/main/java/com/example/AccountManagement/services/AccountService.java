@@ -33,10 +33,6 @@ public class AccountService {
         Client client = clientRepo.findById(accountRequest.getClientId())
                 .orElseThrow(()-> new EntityNotFoundException("client not found!!"));
 
-        if (accountRequest.getAccountType()== AccountType.SAVING && accountRequest.getBalance() < 10000){
-            throw new RuntimeException("Solde minimal requis pour un compte épargne : 10 000 FCFA");
-        }
-
         Account account = new Account();
         account.setBalance(accountRequest.getBalance());
         account.setCurrency(accountRequest.getCurrency());

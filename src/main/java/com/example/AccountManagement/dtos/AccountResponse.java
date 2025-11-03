@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 @Data
@@ -17,7 +18,7 @@ import java.time.Instant;
 @NoArgsConstructor
 public class AccountResponse {
     private Long accountId;
-    private Double balance ;
+    private BigDecimal balance ;
     private String accountNumber;
     private AccountType accountType;
     private String currency;

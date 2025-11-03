@@ -15,11 +15,12 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class TransactionResponse {
     private Long transactionId;
-    private BigDecimal amountTransaction;
+    private BigDecimal amount;
     private TransactionType transactionType;
     private String reference;
     private StatusTransactions statusTransactions;
     private Instant dateTransaction;
 
     private Long accountId;
+    private Long targetAccountId;
 }

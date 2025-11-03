@@ -1,0 +1,75 @@
+package com.example.AccountManagement.controllers;
+
+import com.example.AccountManagement.dtos.TransactionRequest;
+import com.example.AccountManagement.dtos.TransactionResponse;
+import com.example.AccountManagement.models.Transaction;
+import com.example.AccountManagement.services.TransactionService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
+import java.util.List;
+import java.util.NoSuchElementException;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/transactions")
+public class TransactionController {
+
+    private final TransactionService transactionService;
+
+    @PostMapping
+    public ResponseEntity<TransactionResponse> save(@Valid @RequestBody TransactionRequest transactionRequest){
+        TransactionResponse transactionResponse = transactionService.processTransaction(transactionRequest);
+        return new ResponseEntity<>(transactionResponse, HttpStatus.CREATED);
+    }
+
+    @PatchMapping("/{transactionId}")
+    public ResponseEntity<Transaction> update(@RequestBody Transaction transaction,@PathVariable Long transactionId){
+        return ResponseEntity.ok(this.transactionService.updateTransaction(transaction, transactionId));
+    }
+
+    @GetMapping("/{transactionId}")
+    public ResponseEntity<TransactionResponse> getTransactionById(@PathVariable Long transactionId){
+        return ResponseEntity.ok(this.transactionService.getTransactionById(transactionId));
+    }
+
+    @PutMapping("{transactionId}/reactivate")
+    public ResponseEntity<Void> reactivate(@PathVariable Long transactionId){
+        try {
+            transactionService.reactivate(transactionId);
+            return ResponseEntity.ok().build();
+        }
+        catch (NoSuchElementException e){
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        catch (IllegalStateException e){
+            return new ResponseEntity<>(HttpStatus.CONFLICT);
+        }
+        catch (Exception e){
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @DeleteMapping("/{transactionId}")
+    public ResponseEntity<Void> softDelete(@PathVariable Long transactionId){
+        try {
+            transactionService.softDelete(transactionId);
+            return ResponseEntity.noContent().build();
+        }
+        catch (NoSuchElementException e){
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        catch (IllegalStateException e){
+            return new ResponseEntity<>(HttpStatus.CONFLICT);
+        }
+    }
+
+    @GetMapping
+    public ResponseEntity<List<TransactionResponse>> getAllTransactions(){
+        List<TransactionResponse> transactionResponseList = transactionService.getAllTransactions();
+        return new ResponseEntity<>(transactionResponseList,HttpStatus.OK);
+    }
+}
