@@ -1,5 +1,7 @@
 package com.example.AccountManagement.controllers;
 
+import com.example.AccountManagement.common.ReceiptGenerator;
+import com.example.AccountManagement.dtos.TransactionReceiptDTO;
 import com.example.AccountManagement.dtos.TransactionRequest;
 import com.example.AccountManagement.dtos.TransactionResponse;
 import com.example.AccountManagement.models.Transaction;
@@ -19,11 +21,15 @@ import java.util.NoSuchElementException;
 public class TransactionController {
 
     private final TransactionService transactionService;
+    private final ReceiptGenerator receiptGenerator;
 
     @PostMapping
-    public ResponseEntity<TransactionResponse> save(@Valid @RequestBody TransactionRequest transactionRequest){
-        TransactionResponse transactionResponse = transactionService.processTransaction(transactionRequest);
-        return new ResponseEntity<>(transactionResponse, HttpStatus.CREATED);
+    public ResponseEntity<TransactionReceiptDTO> save(@Valid @RequestBody TransactionRequest transactionRequest){
+        TransactionResponse details = transactionService.processTransaction(transactionRequest);
+        String stringBuilder = receiptGenerator.generateReceipt(details);
+
+        TransactionReceiptDTO finalResponse = new TransactionReceiptDTO(stringBuilder,details);
+        return new ResponseEntity<>(finalResponse,HttpStatus.CREATED);
     }
 
     @PatchMapping("/{transactionId}")
