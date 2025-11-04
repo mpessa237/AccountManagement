@@ -1,6 +1,7 @@
 package com.example.AccountManagement.controllers;
 
 import com.example.AccountManagement.common.ReceiptGenerator;
+import com.example.AccountManagement.dtos.BalanceResponse;
 import com.example.AccountManagement.dtos.TransactionReceiptDTO;
 import com.example.AccountManagement.dtos.TransactionRequest;
 import com.example.AccountManagement.dtos.TransactionResponse;
@@ -46,6 +47,12 @@ public class TransactionController {
     @GetMapping("/{transactionId}")
     public ResponseEntity<TransactionResponse> getTransactionById(@PathVariable Long transactionId){
         return ResponseEntity.ok(this.transactionService.getTransactionById(transactionId));
+    }
+
+    @GetMapping("/{accountId}/balance")
+    public ResponseEntity<BalanceResponse> getAccountBalance(@PathVariable Long accountId){
+        BalanceResponse balance = transactionService.getAccountBalance(accountId);
+        return ResponseEntity.ok(balance);
     }
 
     @PutMapping("{transactionId}/reactivate")

@@ -1,8 +1,10 @@
 package com.example.AccountManagement.services;
 
+import com.example.AccountManagement.dtos.BalanceResponse;
 import com.example.AccountManagement.dtos.TransactionRequest;
 import com.example.AccountManagement.dtos.TransactionResponse;
 import com.example.AccountManagement.exception.AccountNotFoundException;
+import com.example.AccountManagement.exception.DailyLimitExceededException;
 import com.example.AccountManagement.exception.InsufficientBalanceException;
 import com.example.AccountManagement.mappers.TransactionMapper;
 import com.example.AccountManagement.models.Account;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -60,6 +63,8 @@ public class TransactionService {
             case WITHDRAWAL:
             case PAYMENT:
                 checkSufficientBalance(sourceAccount, amount);
+                //verifie le plafond quotidien
+                checkUpdateDailyLimit(sourceAccount,amount);
                 sourceAccount.setBalance(sourceAccount.getBalance().subtract(amount));
                 break;
             //debit + credit
@@ -67,8 +72,10 @@ public class TransactionService {
                 targetAccount = accountRepo.findById(transactionRequest.getTargetAccountId())
                         .orElseThrow(() -> new AccountNotFoundException(transactionRequest.getAccountId()));
 
-                checkSufficientBalance(sourceAccount, amount);
 
+                checkSufficientBalance(sourceAccount, amount);
+                //verifie le plafond quotidien
+                checkUpdateDailyLimit(sourceAccount,amount);
                 //debit du compte
                 sourceAccount.setBalance(sourceAccount.getBalance().subtract(amount));
 
@@ -86,6 +93,29 @@ public class TransactionService {
         return entityCreator.createAndSave(transactionRequest, type, sourceAccount, targetAccount);
     }
 
+    private void checkUpdateDailyLimit(Account account,BigDecimal amount){
+        if (!account.getLastSpentRestDate().isEqual(LocalDate.now())) {
+            account.setDailyAmountSpent(BigDecimal.ZERO);
+            account.setLastSpentRestDate(LocalDate.now());
+        }
+
+        BigDecimal newDailySpent = account.getDailyAmountSpent().add(amount);
+        // 3. Vérification du Plafond
+        if (newDailySpent.compareTo(account.getDailyTransactionLimit()) > 0) {
+            throw new DailyLimitExceededException(
+                    String.format(
+                            "Plafond quotidien dépassé. Limite : %.2f, déjà dépensé : %.2f, Montant demandé : %.2f",
+                            account.getDailyTransactionLimit(),
+                            account.getDailyAmountSpent(),
+                            amount
+                    )
+            );
+        }
+
+        // 4. Mise à jour du montant dépensé
+        account.setDailyAmountSpent(newDailySpent);
+    }
+
     private void checkSufficientBalance(Account account, BigDecimal requiredAmount) {
         if (account.getBalance().compareTo(requiredAmount) < 0) {
             throw new InsufficientBalanceException(
@@ -97,16 +127,15 @@ public class TransactionService {
         }
     }
 
+
     public TransactionResponse getTransactionById(Long transactionId){
         Transaction transaction = transactionRepo.findById(transactionId)
                 .orElseThrow(()->new EntityNotFoundException("transaction not found!!"));
-
         return transactionMapper.toDto(transaction);
     }
 
     public List<TransactionResponse> getAllTransactions(){
         List<Transaction> transactions = transactionRepo.findAll();
-
         return transactions.stream()
                 .map(transactionMapper::toDto)
                 .collect(Collectors.toList());
@@ -116,13 +145,17 @@ public class TransactionService {
         if (!accountRepo.existsById(accountId)){
             throw new AccountNotFoundException(accountId);
         }
-
         List<Transaction> transactions = transactionRepo
                 .findByAccount_AccountIdOrTargetAccount_AccountIdOrderByDateTransactionDesc(accountId,accountId);
-
         return transactions.stream()
                 .map(transactionMapper::toDto)
                 .collect(Collectors.toList());
+    }
+
+    public BalanceResponse getAccountBalance(Long accountId){
+        Account account = accountRepo.findById(accountId)
+                .orElseThrow(()-> new AccountNotFoundException(accountId));
+        return new BalanceResponse(account.getAccountId(),account.getBalance());
     }
 
 

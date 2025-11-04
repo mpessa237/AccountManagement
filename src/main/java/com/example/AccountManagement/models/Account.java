@@ -7,6 +7,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,6 +26,15 @@ public class Account {
     @Enumerated(EnumType.STRING)
     private AccountType accountType;
     private String currency = "XAF";
+
+    // Plafond maximum autorisé pour les débits (retrait, virement, paiement) par jour.
+    private BigDecimal dailyTransactionLimit = new BigDecimal("100000.00");
+
+    //montant total deja debite aujourd'hui
+    private BigDecimal dailyAmountSpent = BigDecimal.ZERO;
+
+    // Date du dernier calcul de dailyAmountSpent (pour savoir quand réinitialiser le compteur).
+    private LocalDate lastSpentRestDate = LocalDate.now();
 
     @Column(nullable = false)
     private boolean active = true;
