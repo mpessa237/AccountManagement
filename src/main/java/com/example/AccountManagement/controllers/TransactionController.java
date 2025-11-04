@@ -37,6 +37,12 @@ public class TransactionController {
         return ResponseEntity.ok(this.transactionService.updateTransaction(transaction, transactionId));
     }
 
+    @GetMapping("/history/{accountId}")
+    public ResponseEntity<List<TransactionResponse>> getAccountHistory(@PathVariable Long accountId){
+        List<TransactionResponse> history = transactionService.getAccountHistory(accountId);
+        return ResponseEntity.ok(history);
+    }
+
     @GetMapping("/{transactionId}")
     public ResponseEntity<TransactionResponse> getTransactionById(@PathVariable Long transactionId){
         return ResponseEntity.ok(this.transactionService.getTransactionById(transactionId));

@@ -112,6 +112,19 @@ public class TransactionService {
                 .collect(Collectors.toList());
     }
 
+    public List<TransactionResponse> getAccountHistory(Long accountId){
+        if (!accountRepo.existsById(accountId)){
+            throw new AccountNotFoundException(accountId);
+        }
+
+        List<Transaction> transactions = transactionRepo
+                .findByAccount_AccountIdOrTargetAccount_AccountIdOrderByDateTransactionDesc(accountId,accountId);
+
+        return transactions.stream()
+                .map(transactionMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
 
     public Transaction updateTransaction(Transaction transaction, Long transactionId) {
         Optional<Transaction> transactionOptional = transactionRepo.findById(transactionId);
