@@ -82,7 +82,7 @@ public class TransactionService {
                 //credit du compte source
                 targetAccount.setBalance(targetAccount.getBalance().add(amount));
 
-                accountRepo.save(targetAccount);
+                accountRepo.saveAndFlush(targetAccount);
                 break;
             default:
                 throw new IllegalStateException("transactionType is unknown");

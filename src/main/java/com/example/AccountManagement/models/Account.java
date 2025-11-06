@@ -10,18 +10,17 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
 @Getter
 @Setter
-@Entity
-@Table(name = "accounts")
 @AllArgsConstructor
 @NoArgsConstructor
+@Entity
+@Table(name = "accounts")
 public class Account {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long accountId;
     private BigDecimal balance ;
-    @Column(unique = true)
+    @Column(unique = true, nullable=false)
     private String accountNumber;
     @Enumerated(EnumType.STRING)
     private AccountType accountType;

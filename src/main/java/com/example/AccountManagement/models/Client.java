@@ -27,6 +27,7 @@ public class Client {
     private String phoneNumber;
     @Column(unique = true,nullable = false)
     private String email;
+    private String password;
 
     //@Column(nullable = false)
     private boolean active = true;

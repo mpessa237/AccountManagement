@@ -7,6 +7,7 @@ import com.example.AccountManagement.models.Client;
 import com.example.AccountManagement.repositories.ClientRepo;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,10 +21,18 @@ import java.util.stream.Collectors;
 public class ClientService {
     private final ClientRepo clientRepo;
     private final ClientMapper clientMapper;
+    private final PasswordEncoder passwordEncoder;
 
 
     public ClientResponse create(ClientRequest clientRequest){
+
+        if (clientRepo.findByEmail(clientRequest.getEmail())){
+            throw new EntityNotFoundException("email already exist!");
+        }
         Client client = clientMapper.toEntity(clientRequest);
+
+        String encodedPassword = passwordEncoder.encode(client.getPassword());
+        client.setPassword(encodedPassword);
         Client savedClient = clientRepo.save(client);
         return clientMapper.toDto(savedClient);
 

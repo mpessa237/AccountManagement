@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ClientRepo extends JpaRepository<Client,Long> {
+    boolean findByEmail(String email);
 }

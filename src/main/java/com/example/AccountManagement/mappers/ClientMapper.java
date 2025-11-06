@@ -16,6 +16,7 @@ public class ClientMapper {
         client.setAddress(clientRequest.getAddress());
         client.setPhoneNumber(clientRequest.getPhoneNumber());
         client.setEmail(clientRequest.getEmail());
+        client.setPassword(clientRequest.getPassword());
 
         return client;
     }

@@ -39,9 +39,7 @@ public class AccountService {
         account.setAccountType(accountRequest.getAccountType());
         account.setClient(client);
 
-        String prefix = (accountRequest.getAccountType() == AccountType.CURRENT) ? "CC" : "CE";
-        String accountNumber = prefix + "-" + LocalDate.now().getYear() + "-" +
-                UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+        String accountNumber = generateAccountNumber(accountRequest.getAccountType());
         account.setAccountNumber(accountNumber);
 
         accountRepo.save(account);
@@ -104,6 +102,17 @@ public class AccountService {
         }
         account.setActive(true);
         accountRepo.saveAndFlush(account);
+    }
+
+    private String generateAccountNumber(AccountType accountType){
+
+        String prefix = (accountType == AccountType.CURRENT) ? "CC" : "CE";
+
+        long timestamp = System.currentTimeMillis();
+
+        String randomPart = UUID.randomUUID().toString().substring(0,4).toUpperCase();
+
+        return String.format("%s-%d-%s",prefix,timestamp,randomPart);
     }
 
 }
