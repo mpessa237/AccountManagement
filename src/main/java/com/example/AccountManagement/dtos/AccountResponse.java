@@ -23,6 +23,8 @@ public class AccountResponse {
     private AccountType accountType;
     private String currency;
 
+    private Boolean isDefaultAccount;
+
     private ClientSimple client;
 
     private Instant createdAt;

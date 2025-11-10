@@ -2,15 +2,17 @@ package com.example.AccountManagement.mappers;
 
 import com.example.AccountManagement.dtos.AccountRequest;
 import com.example.AccountManagement.dtos.AccountResponse;
-import com.example.AccountManagement.dtos.ClientResponse;
 import com.example.AccountManagement.dtos.ClientSimple;
 import com.example.AccountManagement.models.Account;
-import com.example.AccountManagement.models.AccountType;
 import com.example.AccountManagement.models.Client;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class AccountMapper {
+    private final ClientMapper clientMapper;
+
 
     public Account toEntity(AccountRequest accountRequest){
         Account account = new Account();
@@ -31,18 +33,11 @@ public class AccountMapper {
         accountResponse.setCreatedAt(account.getCreatedAt());
         accountResponse.setUpdatedAt(account.getUpdatedAt());
 
-        Client client = account.getClient();
-        if (client !=null){
-            ClientSimple clientSimple = new ClientSimple();
-            clientSimple.setClientId(client.getClientId());
-            clientSimple.setAddress(client.getAddress());
-            clientSimple.setFirstname(client.getFirstname());
-            clientSimple.setLastname(client.getLastname());
-            clientSimple.setPhoneNumber(client.getPhoneNumber());
-            clientSimple.setEmail(client.getEmail());
-            accountResponse.setClient(clientSimple);
-
+        if (account.getClient()!=null){
+            accountResponse.setClient(clientMapper.toSimpleDto(account.getClient()));
         }
+
+        accountResponse.setIsDefaultAccount(false);
 
         return accountResponse;
     }

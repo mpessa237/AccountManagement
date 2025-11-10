@@ -9,110 +9,57 @@ import com.example.AccountManagement.models.Client;
 import com.example.AccountManagement.repositories.AccountRepo;
 import com.example.AccountManagement.repositories.ClientRepo;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
+import java.math.BigDecimal;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class AccountService {
 
     private final AccountRepo accountRepo;
-    private final AccountMapper accountMapper;
     private final ClientRepo clientRepo;
+    private final AccountMapper accountMapper;
 
-    public AccountResponse createAccount(AccountRequest accountRequest){
-
-        Client client = clientRepo.findById(accountRequest.getClientId())
-                .orElseThrow(()-> new EntityNotFoundException("client not found!!"));
-
+    @Transactional
+    public Account createDefaultAccount(Client client){
         Account account = new Account();
-        account.setBalance(accountRequest.getBalance());
-        account.setCurrency(accountRequest.getCurrency());
-        account.setAccountType(accountRequest.getAccountType());
         account.setClient(client);
-
-        String accountNumber = generateAccountNumber(accountRequest.getAccountType());
-        account.setAccountNumber(accountNumber);
-
-        accountRepo.save(account);
-
-        return accountMapper.toDto(account);
-
-    }
-
-
-    public List<AccountResponse> getAllAccounts(){
-        List<Account> accounts = accountRepo.findAll();
-
-        return accounts.stream()
-                .map(accountMapper::toDto)
-                .collect(Collectors.toList());
-    }
-
-    public AccountResponse getAccountById(Long accountId){
-        Account account = accountRepo.findById(accountId)
-                .orElseThrow(()-> new EntityNotFoundException("account not found!!"));
-        return accountMapper.toDto(account);
-    }
-
-    public Account updateAccount(Account account,Long accountId){
-        Optional<Account> accountOptional = accountRepo.findById(accountId);
-
-        if (accountOptional.isEmpty()) {
-            throw new EntityNotFoundException("account not found!!");
-        }
-
-        if (account.getBalance()!=null)
-            accountOptional.get().setBalance(account.getBalance());
-        if (account.getAccountType()!=null)
-            accountOptional.get().setAccountType(account.getAccountType());
-
-        return this.accountRepo.saveAndFlush(accountOptional.get());
-
-    }
-
-
-
-    public void softDelete(Long accountId){
-        Account account = accountRepo.findById(accountId)
-                .orElseThrow(()-> new NoSuchElementException("account not found this ID:" +accountId));
-
-        if (!account.isActive()){
-            throw new IllegalStateException("This account is already inactive.");
-        }
-        account.setActive(false);
-        accountRepo.saveAndFlush(account);
+        account.setBalance(BigDecimal.ZERO);
+        account.setAccountType(AccountType.CURRENT);
+        account.setCurrency("EUR");
+        account.setAccountNumber(generateUniqueAccountNumber());
+        return accountRepo.save(account);
     }
 
     @Transactional
-    public void reactivate(Long accountId){
-        Account account = accountRepo.findById(accountId)
-                .orElseThrow(()-> new NoSuchElementException("account not found!"));
+    public AccountResponse createAccountForExistingClient(AccountRequest accountRequest,Long userId){
 
-        if (account.isActive()){
-            throw new IllegalStateException("account with ID" + accountId + "is activate");
+        Client client = clientRepo.findById(userId)
+                .orElseThrow(()-> new EntityNotFoundException("client not found!!"));
+
+        Account newAccount = accountMapper.toEntity(accountRequest);
+
+        newAccount.setClient(client);
+        newAccount.setAccountNumber(generateUniqueAccountNumber());
+
+        // S'assurer que le solde n'est pas négatif à la création
+        if (accountRequest.getBalance() == null || accountRequest.getBalance().compareTo(BigDecimal.ZERO) < 0) {
+            newAccount.setBalance(BigDecimal.ZERO);
         }
-        account.setActive(true);
-        accountRepo.saveAndFlush(account);
+
+        Account savedAccount = accountRepo.save(newAccount);
+
+        AccountResponse response = accountMapper.toDto(savedAccount);
+        response.setIsDefaultAccount(false);
+
+        return response;
     }
 
-    private String generateAccountNumber(AccountType accountType){
-
-        String prefix = (accountType == AccountType.CURRENT) ? "CC" : "CE";
-
-        long timestamp = System.currentTimeMillis();
-
-        String randomPart = UUID.randomUUID().toString().substring(0,4).toUpperCase();
-
-        return String.format("%s-%d-%s",prefix,timestamp,randomPart);
+    public String generateUniqueAccountNumber(){
+        return "BANK" + UUID.randomUUID().toString().substring(0,8).toUpperCase();
     }
-
 }

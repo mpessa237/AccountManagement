@@ -15,4 +15,5 @@ public class ClientRequest {
     private String phoneNumber;
     private String email;
     private String password;
+    private String cin;
 }

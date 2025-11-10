@@ -18,16 +18,12 @@ import java.util.List;
 @NoArgsConstructor
 @Entity
 @Table(name = "clients")
-public class Client {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long clientId;
-    private String firstname;
-    private String lastname;
+@PrimaryKeyJoinColumn(name = "user_id")
+public class Client extends User{
     private String address;
     private String phoneNumber;
-    @Column(unique = true,nullable = false)
-    private String email;
-    private String password;
+    private String cin;
+
 
     //@Column(nullable = false)
     private boolean active = true;

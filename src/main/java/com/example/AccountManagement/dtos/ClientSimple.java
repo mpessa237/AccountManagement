@@ -8,10 +8,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ClientSimple {
-    private Long clientId;
+    private Long userId;
     private String firstname;
     private String lastname;
     private String email;
-    private String phoneNumber;
-    private String address;
 }

@@ -19,6 +19,10 @@ import java.util.stream.Collectors;
 @Table(name = "users")
 @AllArgsConstructor
 @NoArgsConstructor
+// 1. Définir la stratégie d'héritage
+@Inheritance(strategy = InheritanceType.JOINED)
+// 2. Colonne pour identifier le type d'utilisateur (utile pour les requêtes)
+@DiscriminatorColumn(name = "user_type", discriminatorType = DiscriminatorType.STRING)
 public class User implements UserDetails {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
