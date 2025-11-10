@@ -14,7 +14,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -62,4 +64,43 @@ public class AccountService {
     public String generateUniqueAccountNumber(){
         return "BANK" + UUID.randomUUID().toString().substring(0,8).toUpperCase();
     }
+
+
+    @Transactional
+    public List<AccountResponse> getClientAccounts(Long userId) {
+
+        // 1. Validation de l'existence du client
+        Client client = clientRepo.findById(userId)
+                // 💡 AMÉLIORATION : Utilisation d'une exception spécifique pour le service
+                .orElseThrow(() -> new EntityNotFoundException("Client non trouvé avec ID: " + userId));
+
+        // 2. Récupération de l'ID du compte par défaut (si stocké dans l'entité Client)
+        // Long defaultAccountId = client.getDefaultAccountId(); // Nécessite un champ dans Client.java
+
+        // 3. Récupération des comptes (En utilisant le nom corrigé si besoin)
+        List<Account> accounts = accountRepo.findByClientUserId(userId);
+
+        // 4. Mapping et logique de compte par défaut
+        return accounts.stream()
+                .map(account -> {
+                    AccountResponse dto = accountMapper.toDto(account);
+
+                    // 💡 AMÉLIORATION : Logique pour isDefaultAccount
+                /*
+                if (defaultAccountId != null && account.getAccountId().equals(defaultAccountId)) {
+                    dto.setIsDefaultAccount(true);
+                } else {
+                    dto.setIsDefaultAccount(false);
+                }
+                */
+
+                    // Si la logique ci-dessus n'est pas implémentée, la ligne suivante suffit:
+                    dto.setIsDefaultAccount(false);
+
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
 }
+
