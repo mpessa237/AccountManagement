@@ -1,10 +1,12 @@
 package com.example.AccountManagement.services;
 
 import com.example.AccountManagement.dtos.SimpleTransactionRequest;
+import com.example.AccountManagement.dtos.TransactionResponse;
 import com.example.AccountManagement.dtos.TransferRequest;
 import com.example.AccountManagement.exception.AccountNotFoundException;
 import com.example.AccountManagement.exception.InsufficientBalanceException;
 import com.example.AccountManagement.exception.UnauthorizedTransferException;
+import com.example.AccountManagement.mappers.TransactionMapper;
 import com.example.AccountManagement.models.Account;
 import com.example.AccountManagement.models.Transaction;
 import com.example.AccountManagement.models.TransactionStatus;
@@ -18,6 +20,8 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +29,7 @@ public class TransactionService {
 
     private final TransactionRepo transactionRepo;
     private final AccountRepo accountRepo;
+    private final TransactionMapper transactionMapper;
 
 
     @Transactional
@@ -160,5 +165,18 @@ public class TransactionService {
         transactionRepo.save(withdrawalTransaction);
     }
 
+    @Transactional
+    public List<TransactionResponse> getTransactionHistory(Long userId){
+
+        List<Transaction> transactions = transactionRepo.findByAccountClientUserId(userId);
+
+        if (transactions.isEmpty()){
+            return List.of();
+        }
+
+        return transactions.stream()
+                .map(transactionMapper::toDto)
+                .collect(Collectors.toList());
+    }
 
 }
