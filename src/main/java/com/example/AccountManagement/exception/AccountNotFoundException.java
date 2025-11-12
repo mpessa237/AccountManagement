@@ -1,7 +1,7 @@
 package com.example.AccountManagement.exception;
 
 public class AccountNotFoundException extends RuntimeException{
-    public AccountNotFoundException(Long message){
+    public AccountNotFoundException(String message){
         super(String.valueOf(message));
     }
 }

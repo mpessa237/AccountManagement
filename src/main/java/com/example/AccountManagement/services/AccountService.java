@@ -2,12 +2,13 @@ package com.example.AccountManagement.services;
 
 import com.example.AccountManagement.dtos.AccountRequest;
 import com.example.AccountManagement.dtos.AccountResponse;
+import com.example.AccountManagement.dtos.TransferRequest;
+import com.example.AccountManagement.exception.AccountNotFoundException;
 import com.example.AccountManagement.mappers.AccountMapper;
-import com.example.AccountManagement.models.Account;
-import com.example.AccountManagement.models.AccountType;
-import com.example.AccountManagement.models.Client;
+import com.example.AccountManagement.models.*;
 import com.example.AccountManagement.repositories.AccountRepo;
 import com.example.AccountManagement.repositories.ClientRepo;
+import com.example.AccountManagement.repositories.TransactionRepo;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class AccountService {
     private final AccountRepo accountRepo;
     private final ClientRepo clientRepo;
     private final AccountMapper accountMapper;
+    private final TransactionRepo transactionRepo;
 
     @Transactional
     public Account createDefaultAccount(Client client){

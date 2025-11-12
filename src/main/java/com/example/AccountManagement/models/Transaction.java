@@ -19,33 +19,40 @@ import java.time.Instant;
 public class Transaction {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long transactionId;
+
     private BigDecimal amount;
+    @Column(name = "date_transaction")
+    private Instant transactionDate;
+    private String description;
+
+    // Informations pour les virements externes / paiements de facture
+    // Ces champs peuvent être null si c'est un retrait simple.
+    private String beneficiaryName;
+    private String beneficiaryIban;
+    
     @Enumerated(EnumType.STRING)
-    private TransactionType transactionType;
-    // 7. Informations de Suivi
-    @Column(unique = true,length = 50)
-    private String reference;
+    private TransactionType type;
+
     @Enumerated(EnumType.STRING)
-    private StatusTransactions statusTransactions;
-    @CreationTimestamp
-    @Column(nullable = false,updatable = false)
-    private Instant dateTransaction;
+    private TransactionStatus status;
 
-    @Column(nullable = false)
-    private boolean active = true;
-
-
-    // 4. Comptes Impliqués
-    // Compte émetteur (pour les retraits/virements)
-    // C'est le compte sur lequel la transaction a un impact direct (souvent l'émetteur/source)
     @ManyToOne
-    @JoinColumn(name = "account_id")
+    @JoinColumn(name = "account_id", nullable = false)
     private Account account;
 
-    // 5. Compte Destinataire (pour les virements)
-    // Optionnel, car un retrait ou dépôt n'a pas de compte 'cible'
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "target_account_id", nullable = true)
+    @ManyToOne
+    @JoinColumn(name = "target_account_id")
     private Account targetAccount;
+
+    private boolean active = true;
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.transactionDate == null) {
+            this.transactionDate = Instant.now();
+        }
+    }
+
+
 
 }

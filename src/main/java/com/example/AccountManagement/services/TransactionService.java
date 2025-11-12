@@ -1,0 +1,96 @@
+package com.example.AccountManagement.services;
+
+import com.example.AccountManagement.dtos.TransferRequest;
+import com.example.AccountManagement.exception.AccountNotFoundException;
+import com.example.AccountManagement.exception.InsufficientBalanceException;
+import com.example.AccountManagement.exception.UnauthorizedTransferException;
+import com.example.AccountManagement.models.Account;
+import com.example.AccountManagement.models.Transaction;
+import com.example.AccountManagement.models.TransactionStatus;
+import com.example.AccountManagement.models.TransactionType;
+import com.example.AccountManagement.repositories.AccountRepo;
+import com.example.AccountManagement.repositories.TransactionRepo;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+
+@Service
+@RequiredArgsConstructor
+public class TransactionService {
+
+    private final TransactionRepo transactionRepo;
+    private final AccountRepo accountRepo;
+
+
+    @Transactional
+    public void transfer(TransferRequest request, Long currentUserId) throws UnauthorizedTransferException {
+
+        Account sourceAccount = accountRepo.findByAccountNumber(request.getSourceAccountNumber())
+                .orElseThrow(()-> new AccountNotFoundException("account issuer not found!!"));
+
+        Account destinationAccount = accountRepo.findByAccountNumber(request.getDestinationAccountNumber())
+                .orElseThrow(()-> new AccountNotFoundException("account recipient not found!!"));
+
+        //controle de securite et solde
+        if (!sourceAccount.getClient().getUserId().equals(currentUserId)){
+            throw new UnauthorizedTransferException("acces non autorise au compte emetteur");
+        }
+
+        if (sourceAccount.getBalance().compareTo(request.getAmount())<0){
+            throw new InsufficientBalanceException("solde insuffisant");
+        }
+
+        //operation financiere
+
+        //debit(source)
+        sourceAccount.setBalance(sourceAccount.getBalance().subtract(request.getAmount()));
+        accountRepo.save(sourceAccount);
+
+        //credit(destinataire)
+        destinationAccount.setBalance(destinationAccount.getBalance().add(request.getAmount()));
+        accountRepo.save(destinationAccount);
+
+        // --- 4. ENREGISTREMENT DE L'HISTORIQUE (TRANSACTION) ---
+
+        // 4.1. Transaction de DÉBIT (pour l'historique du compte source)
+        Transaction debitTransaction = createTransactionRecord(
+                sourceAccount,
+                destinationAccount,
+                request.getAmount().negate(), // Montant négatif pour le débit
+                request.getDescription(),
+                TransactionType.INTERNAL_TRANSFER // Assurez-vous de gérer les transferts externes si nécessaire
+        );
+        transactionRepo.save(debitTransaction);
+
+        // 4.2. Transaction de CRÉDIT (pour l'historique du compte destinataire)
+        Transaction creditTransaction = createTransactionRecord(
+                destinationAccount,
+                sourceAccount,
+                request.getAmount(), // Montant positif pour le crédit
+                request.getDescription(),
+                TransactionType.INTERNAL_TRANSFER
+        );
+        transactionRepo.save(creditTransaction);
+
+        // Si la base de données échoue à l'une des étapes 3 ou 4, @Transactional annule tout.
+    }
+
+    // Méthode utilitaire pour créer l'enregistrement de transaction (réduction de la redondance)
+    private Transaction createTransactionRecord(Account account, Account targetAccount, BigDecimal amount, String description, TransactionType type) {
+        Transaction tx = new Transaction();
+        tx.setType(type);
+        tx.setAmount(amount);
+        tx.setAccount(account);
+        tx.setTargetAccount(targetAccount);
+        tx.setTransactionDate(Instant.now());
+        tx.setDescription(description);
+        tx.setActive(true);
+        tx.setStatus(TransactionStatus.COMPLETED); // Statut réussi
+        return tx;
+    }
+
+
+}
