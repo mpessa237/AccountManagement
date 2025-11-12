@@ -1,5 +1,6 @@
 package com.example.AccountManagement.services;
 
+import com.example.AccountManagement.dtos.SimpleTransactionRequest;
 import com.example.AccountManagement.dtos.TransferRequest;
 import com.example.AccountManagement.exception.AccountNotFoundException;
 import com.example.AccountManagement.exception.InsufficientBalanceException;
@@ -12,6 +13,7 @@ import com.example.AccountManagement.repositories.AccountRepo;
 import com.example.AccountManagement.repositories.TransactionRepo;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.task.TaskExecutionProperties;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -90,6 +92,72 @@ public class TransactionService {
         tx.setActive(true);
         tx.setStatus(TransactionStatus.COMPLETED); // Statut réussi
         return tx;
+    }
+
+    @Transactional
+    public void deposit(SimpleTransactionRequest request, Long currentUserId) throws UnauthorizedTransferException {
+
+        Account account = accountRepo.findByAccountNumber(request.getAccountNumber())
+                .orElseThrow(()-> new AccountNotFoundException("account recipient not found!!"));
+
+        if (!account.getClient().getUserId().equals(currentUserId)){
+            throw new UnauthorizedTransferException("L'utilisateur n'est pas autorisé à déposer de l'argent sur ce compte.");
+        }
+
+        BigDecimal amount = request.getAmount();
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0){
+            throw new IllegalArgumentException("Le montant du dépôt doit être positif.");
+        }
+
+        //operation financiere (credit)
+        account.setBalance(account.getBalance().add(amount));
+        accountRepo.save(account);
+
+        //enregistrement de l'historique
+        Transaction depositTransaction = createTransactionRecord(
+                account,
+                null,
+                amount,
+                request.getDescription()!=null ? request.getDescription() : "Depot de fonds!!",
+                TransactionType.DEPOSIT
+        );
+        transactionRepo.save(depositTransaction);
+
+    }
+
+    @Transactional
+    public void withdraw(SimpleTransactionRequest request,Long currentUserId) throws UnauthorizedTransferException {
+
+        Account account = accountRepo.findByAccountNumber(request.getAccountNumber())
+                .orElseThrow(()-> new AccountNotFoundException("account recipient not found!!"));
+
+        if (!account.getClient().getUserId().equals(currentUserId)){
+            throw new UnauthorizedTransferException("L'utilisateur n'est pas autorisé à effectuer un retrait sur ce compte.");
+        }
+
+        BigDecimal amount = request.getAmount();
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0){
+            throw new IllegalArgumentException("Le montant du retrait doit être positif.");
+        }
+
+        if (account.getBalance().compareTo(amount) < 0){
+            throw new InsufficientBalanceException("Solde insuffisant pour effectuer le retrait.");
+        }
+
+        account.setBalance(account.getBalance().subtract(amount));
+        accountRepo.save(account);
+
+
+        // 5. ENREGISTREMENT DE L'HISTORIQUE
+        Transaction withdrawalTransaction = createTransactionRecord(
+                account,
+                null, // Pas de compte cible pour un retrait
+                amount.negate(), // Montant négatif pour le débit
+                request.getDescription() != null ? request.getDescription() : "Retrait de fonds",
+                TransactionType.WITHDRAWAL
+        );
+        transactionRepo.save(withdrawalTransaction);
     }
 
 
